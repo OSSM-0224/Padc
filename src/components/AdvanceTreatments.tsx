@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { ChevronDown, ArrowRight } from 'lucide-react';
-import { ADVANCE_TREATMENTS, AdvanceTreatment } from '../data/advanceTreatments';
+import { ADVANCE_TREATMENTS } from '../data/advanceTreatments';
+import { TREATMENT_PAGES } from '../data/treatmentPages';
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
 
 interface AdvanceTreatmentsProps {
@@ -119,35 +121,60 @@ export const AdvanceTreatments: React.FC<AdvanceTreatmentsProps> = ({ onBookClic
             >
               {ADVANCE_TREATMENTS.map((item) => {
                 const isActive = activeId === item.id;
+                const hasDetailPage = Boolean(item.slug && TREATMENT_PAGES[item.slug]);
+                const rowContent = (
+                  <div
+                    className={`flex flex-col transition-transform duration-300 ease-out ${
+                      prefersReducedMotion ? '' : isActive ? 'translate-x-2' : 'translate-x-0'
+                    }`}
+                  >
+                    {/* Treatment Title: Fraunces 1.5rem-1.75rem, Navy */}
+                    <span className="font-display text-[1.5rem] lg:text-[1.75rem] font-medium leading-[1.2] text-[#0B2A4A] tracking-tight">
+                      {item.title}
+                    </span>
+
+                    {/* Descriptor: 15px, #3D5266, 60% opacity by default, 100% when active */}
+                    <span
+                      className={`mt-1.5 text-[15px] font-sans text-[#3D5266] transition-opacity duration-300 ${
+                        isActive ? 'opacity-100' : 'opacity-60'
+                      }`}
+                    >
+                      {item.description}
+                    </span>
+
+                    {hasDetailPage && (
+                      <span className="mt-2 inline-flex items-center gap-1 text-xs font-sans font-medium text-[#0E8385]">
+                        View treatment details
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </span>
+                    )}
+                  </div>
+                );
+
                 return (
                   <li
                     key={item.id}
-                    tabIndex={0}
-                    role="button"
-                    aria-pressed={isActive}
+                    tabIndex={hasDetailPage ? undefined : 0}
+                    role={hasDetailPage ? undefined : 'button'}
+                    aria-pressed={hasDetailPage ? undefined : isActive}
                     onMouseEnter={() => setActiveId(item.id)}
                     onFocus={() => setActiveId(item.id)}
-                    className="group relative py-7 px-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1AA3A5] rounded-[4px] transition-all"
+                    className={`group relative py-7 px-2 rounded-[4px] transition-all ${
+                      hasDetailPage
+                        ? ''
+                        : 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1AA3A5]'
+                    }`}
                   >
-                    <div
-                      className={`flex flex-col transition-transform duration-300 ease-out ${
-                        prefersReducedMotion ? '' : isActive ? 'translate-x-2' : 'translate-x-0'
-                      }`}
-                    >
-                      {/* Treatment Title: Fraunces 1.5rem-1.75rem, Navy */}
-                      <span className="font-display text-[1.5rem] lg:text-[1.75rem] font-medium leading-[1.2] text-[#0B2A4A] tracking-tight">
-                        {item.title}
-                      </span>
-
-                      {/* Descriptor: 15px, #3D5266, 60% opacity by default, 100% when active */}
-                      <span
-                        className={`mt-1.5 text-[15px] font-sans text-[#3D5266] transition-opacity duration-300 ${
-                          isActive ? 'opacity-100' : 'opacity-60'
-                        }`}
+                    {hasDetailPage ? (
+                      <Link
+                        href={`/treatments/${item.slug}`}
+                        className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1AA3A5] rounded-[4px]"
                       >
-                        {item.description}
-                      </span>
-                    </div>
+                        {rowContent}
+                      </Link>
+                    ) : (
+                      rowContent
+                    )}
 
                     {/* Active state: 2px teal line sweeps in under the row from left to right */}
                     <span
@@ -203,6 +230,7 @@ export const AdvanceTreatments: React.FC<AdvanceTreatmentsProps> = ({ onBookClic
           >
             {ADVANCE_TREATMENTS.map((item) => {
               const isOpen = mobileExpandedId === item.id;
+              const hasDetailPage = Boolean(item.slug && TREATMENT_PAGES[item.slug]);
               return (
                 <div key={item.id} className="py-1.5 sm:py-2">
                   {/* Tap Target (at least 56px high) */}
@@ -230,6 +258,16 @@ export const AdvanceTreatments: React.FC<AdvanceTreatmentsProps> = ({ onBookClic
                       <p className="text-[15px] font-sans text-[#3D5266]">
                         {item.description}
                       </p>
+
+                      {hasDetailPage && (
+                        <Link
+                          href={`/treatments/${item.slug}`}
+                          className="inline-flex items-center gap-1.5 text-sm font-sans font-medium text-[#0E8385] underline underline-offset-4"
+                        >
+                          <span>View treatment details</span>
+                          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </Link>
+                      )}
 
                       {/* 16:10 Image or Fallback Navy 900 panel */}
                       <div className="relative aspect-[16/10] w-full rounded-[6px] overflow-hidden bg-[#0B2A4A] border border-[#0B2A4A]/15 shadow-sm">

@@ -7,10 +7,12 @@ import { ADVANCE_TREATMENTS } from '../data/advanceTreatments';
 import { CLINICS_CONFIG, CLINIC_LIST, ClinicId } from '../data/clinics.config';
 import { CLINIC_INFO } from '../data/clinic';
 import { usePrefersReducedMotion } from '../hooks/useMediaQuery';
+import { trackEvent } from '../lib/analytics';
 
 interface BookingModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialTreatmentId?: string;
 }
 
 type SessionKey = 'morning' | 'evening';
@@ -45,14 +47,20 @@ function formatReadableDate(iso: string): string {
 const inputBaseClass =
   'w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-[#071A2F] border border-white/15 text-white text-base sm:text-sm placeholder:text-white/40 transition-colors focus:border-[#0bbcce] focus:outline-none focus:ring-1 focus:ring-[#0bbcce]';
 
-export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) => {
+export const BookingModal: React.FC<BookingModalProps> = ({
+  isOpen,
+  onClose,
+  initialTreatmentId,
+}) => {
   const prefersReducedMotion = usePrefersReducedMotion();
   const todayIso = useMemo(() => getTodayIso(), []);
   const defaultDateIso = useMemo(() => getNextOpenDayIso(), []);
 
   const [patientName, setPatientName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [selectedTreatment, setSelectedTreatment] = useState('general-checkup');
+  const [selectedTreatment, setSelectedTreatment] = useState(
+    initialTreatmentId || 'general-checkup'
+  );
   const [otherTreatment, setOtherTreatment] = useState('');
   const [selectedBranch, setSelectedBranch] = useState<ClinicId>('kharghar');
   const [preferredSession, setPreferredSession] = useState<SessionKey>('morning');
@@ -155,6 +163,12 @@ export const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose }) =
       return;
     }
 
+    trackEvent('appointment_request_submitted', {
+      treatment_id: selectedTreatment,
+      treatment_name: treatmentTitle,
+      branch: selectedBranch,
+      source: initialTreatmentId ? 'treatment_page' : 'site',
+    });
     setIsSubmitted(true);
   };
 

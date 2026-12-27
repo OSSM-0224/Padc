@@ -1,16 +1,11 @@
 import type { MetadataRoute } from 'next';
-import { headers } from 'next/headers';
-import { resolveSiteUrl } from '../lib/seo';
+import { getCurrentSiteUrl } from '../lib/seo';
+import { TREATMENT_PAGE_SLUGS } from '../data/treatmentPages';
 
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const headerList = await headers();
-  const host = headerList.get('x-forwarded-host') || headerList.get('host');
-  const proto = headerList.get('x-forwarded-proto') || 'https';
-  const requestOrigin = host ? `${proto}://${host}` : undefined;
-  const siteUrl = resolveSiteUrl(requestOrigin);
-
+  const siteUrl = await getCurrentSiteUrl();
   const lastModified = new Date();
 
   return [
@@ -20,6 +15,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 1,
     },
+    ...TREATMENT_PAGE_SLUGS.map((slug) => ({
+      url: `${siteUrl}/treatments/${slug}`,
+      lastModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
     {
       url: `${siteUrl}/llms.txt`,
       lastModified,
