@@ -1,6 +1,8 @@
+import { headers } from 'next/headers';
 import { CLINIC_COORDINATES, CLINIC_INFO } from '../data/clinic';
 import { CLINICS_CONFIG } from '../data/clinics.config';
 import { ADVANCE_TREATMENTS } from '../data/advanceTreatments';
+import { getTreatmentUrl } from '../data/treatmentPages';
 import { CLINIC_FAQS } from '../data/faqs';
 import { PATIENT_TESTIMONIALS } from '../data/testimonials';
 
@@ -55,6 +57,15 @@ export function resolveSiteUrl(requestOrigin?: string): string {
   }
 
   return 'http://localhost:3000';
+}
+
+/** Resolves the current request origin (falls back to APP_URL / localhost). */
+export async function getCurrentSiteUrl(): Promise<string> {
+  const headerList = await headers();
+  const host = headerList.get('x-forwarded-host') || headerList.get('host');
+  const proto = headerList.get('x-forwarded-proto') || 'https';
+  const requestOrigin = host ? `${proto}://${host}` : undefined;
+  return resolveSiteUrl(requestOrigin);
 }
 
 export function buildClinicJsonLdGraph(siteUrl: string) {
@@ -155,7 +166,7 @@ export function buildClinicJsonLdGraph(siteUrl: string) {
           '@type': 'MedicalProcedure',
           name: treatment.title,
           description: treatment.description,
-          url: `${siteUrl}/#advance-treatments`,
+          url: getTreatmentUrl(siteUrl, treatment.slug || ''),
         })),
         review: PATIENT_TESTIMONIALS.map((review) => ({
           '@type': 'Review',

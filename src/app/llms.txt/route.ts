@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { CLINIC_INFO } from '../../data/clinic';
 import { CLINIC_LIST } from '../../data/clinics.config';
 import { ADVANCE_TREATMENTS } from '../../data/advanceTreatments';
+import { TREATMENT_PAGES } from '../../data/treatmentPages';
 import { CLINIC_FAQS } from '../../data/faqs';
 import { PATIENT_TESTIMONIALS } from '../../data/testimonials';
 import { resolveSiteUrl, SEO_CONFIG } from '../../lib/seo';
@@ -40,7 +41,11 @@ export async function GET(request: NextRequest) {
     ),
     '',
     '## Dental & Orthodontic Treatments',
-    ...ADVANCE_TREATMENTS.map((item) => `- **${item.title}**: ${item.description}`),
+    ...ADVANCE_TREATMENTS.map((item) => {
+      const slug = item.slug || '';
+      const detailUrl = TREATMENT_PAGES[slug] ? ` Details: ${siteUrl}/treatments/${slug}` : '';
+      return `- **${item.title}**: ${item.description}${detailUrl}`;
+    }),
     '',
     '## Frequently Asked Questions (AEO Quick Answers)',
     ...CLINIC_FAQS.flatMap((faq) => [`### ${faq.question}`, faq.answer, '']),

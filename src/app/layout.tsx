@@ -1,20 +1,13 @@
 import type { Metadata, Viewport } from 'next';
-import { headers } from 'next/headers';
+import Script from 'next/script';
 import './globals.css';
 import '../styles/custom.scss';
 import {
   buildClinicJsonLdGraph,
-  resolveSiteUrl,
+  getCurrentSiteUrl,
   SEO_CONFIG,
 } from '../lib/seo';
-
-async function getCurrentSiteUrl(): Promise<string> {
-  const headerList = await headers();
-  const host = headerList.get('x-forwarded-host') || headerList.get('host');
-  const proto = headerList.get('x-forwarded-proto') || 'https';
-  const requestOrigin = host ? `${proto}://${host}` : undefined;
-  return resolveSiteUrl(requestOrigin);
-}
+import { GA4_MEASUREMENT_ID } from '../lib/analytics';
 
 export const viewport: Viewport = {
   themeColor: '#0B2A4A',
@@ -87,6 +80,9 @@ export async function generateMetadata(): Promise<Metadata> {
       description: SEO_CONFIG.description,
       images: [SEO_CONFIG.ogImage],
     },
+    ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION
+      ? { verification: { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION } }
+      : {}),
     other: {
       'geo.region': 'IN-MH',
       'geo.placename': 'Kharghar, Navi Mumbai; Kalyan East',
@@ -130,6 +126,17 @@ export default async function RootLayout({
       </head>
       <body className="bg-[#071C33] text-[#D9EFEF] antialiased selection:bg-[#0bbcce]/30 selection:text-white">
         {children}
+        {GA4_MEASUREMENT_ID && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${GA4_MEASUREMENT_ID}');`}
+            </Script>
+          </>
+        )}
       </body>
     </html>
   );
