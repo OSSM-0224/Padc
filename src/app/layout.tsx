@@ -53,9 +53,9 @@ export async function generateMetadata(): Promise<Metadata> {
       },
     },
     icons: {
-      icon: [{ url: SEO_CONFIG.ogImage, type: 'image/jpeg' }],
-      apple: [{ url: SEO_CONFIG.ogImage, type: 'image/jpeg' }],
-      shortcut: SEO_CONFIG.ogImage,
+      icon: [{ url: SEO_CONFIG.logo, type: 'image/jpeg' }],
+      apple: [{ url: SEO_CONFIG.logo, type: 'image/jpeg' }],
+      shortcut: SEO_CONFIG.logo,
     },
     manifest: '/manifest.webmanifest',
     openGraph: {
@@ -68,8 +68,8 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [
         {
           url: SEO_CONFIG.ogImage,
-          width: 1600,
-          height: 1467,
+          width: 1200,
+          height: 630,
           alt: SEO_CONFIG.ogImageAlt,
         },
       ],

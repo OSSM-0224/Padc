@@ -48,10 +48,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: content.metaDescription,
       images: [
         {
-          url: content.heroImage,
+          url: SEO_CONFIG.ogImage,
           width: 1200,
-          height: 900,
-          alt: content.heroAlt,
+          height: 630,
+          alt: SEO_CONFIG.ogImageAlt,
         },
       ],
     },
@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: 'summary_large_image',
       title: content.seoTitle,
       description: content.metaDescription,
-      images: [content.heroImage],
+      images: [SEO_CONFIG.ogImage],
     },
     robots: { index: true, follow: true },
   };

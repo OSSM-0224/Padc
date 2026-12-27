@@ -13,9 +13,10 @@ export const SEO_CONFIG = {
   description:
     'Specialist braces, clear aligners & dental implants in Kharghar and Kalyan by Dr. Tanvi & Dr. Piyush Patil (MDS). Book your 3D consultation today.',
   siteName: "Dr. Patil's Advanced Dental Care",
-  ogImage: '/images/pdac_logo.jpeg',
+  logo: '/images/pdac_logo.jpeg',
+  ogImage: '/images/og-preview.jpg',
   ogImageAlt:
-    "Dr. Patil's Advanced Dental Care — Orthodontics & Implant Dentistry in Kharghar and Kalyan",
+    "Dr. Patil's Advanced Dental Care — Specialist Orthodontics & Implant Dentistry by Dr. Tanvi & Dr. Piyush Patil in Kharghar and Kalyan",
   keywords: [
     'orthodontist Kharghar',
     'dental clinic Kharghar',
@@ -77,7 +78,7 @@ export function buildClinicJsonLdGraph(siteUrl: string) {
   const webpageId = `${siteUrl}/#webpage`;
   const faqId = `${siteUrl}/#faq`;
   const breadcrumbId = `${siteUrl}/#breadcrumb`;
-  const logoUrl = `${siteUrl}${SEO_CONFIG.ogImage}`;
+  const logoUrl = `${siteUrl}${SEO_CONFIG.logo}`;
   const clinicPhotoUrl = `${siteUrl}/images/adc3b4df-a05a-4dc4-8f3b-5fcd07e69401.png`;
   const doctorsPhotoUrl = `${siteUrl}/images/doctors_portrait_1790871900532.jpg`;
 
